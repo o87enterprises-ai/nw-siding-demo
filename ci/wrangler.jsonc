@@ -1,0 +1,9 @@
+// Not part of the website. This tiny Worker exists so Cloudflare's Git connection has
+// something to build: its deploy command also uploads the site to the Pages project.
+{
+  "name": "nw-siding-deployer",
+  "main": "index.js",
+  "compatibility_date": "2026-09-29",
+  "workers_dev": false,
+  "preview_urls": false
+}
