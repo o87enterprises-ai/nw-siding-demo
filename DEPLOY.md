@@ -1,60 +1,27 @@
 # Deploying nw-siding-demo
 
-The **preview** site (not a live production site) is hosted on **Cloudflare Pages**,
-project **`nw-siding-demo`** (https://nw-siding-demo.pages.dev). The project is **Direct upload** (not
-git-connected), and its production branch is **`main`**. Pushing to GitHub does
-not deploy anything; you deploy by uploading `dist/` with wrangler.
+**Changes merged into `master` go live automatically** on https://northwestsiding.com (and
+https://nw-siding-demo.pages.dev). This is the live site, not a preview.
 
-## Config in this repo
-- `wrangler.toml` — project name and build output directory (`dist`).
-- `package.json` — `npm run deploy` builds and uploads to the project.
+## How it works
+The Pages project `nw-siding-demo` is a Direct upload project, which cannot be connected to Git.
+Instead, Cloudflare's Git connection builds a tiny Worker, `nw-siding-deployer` (see `ci/`), and its
+deploy command uploads the site to the Pages project. It uses Cloudflare's free build minutes.
 
-## Credentials (never commit or print these)
-Set these environment variables before deploying:
-
-| Variable | Value |
+| Setting (Worker > Settings > Builds) | Value |
 |---|---|
-| `CLOUDFLARE_EMAIL` | Cloudflare login email |
-| `CLOUDFLARE_API_KEY` | Global API Key (or use `CLOUDFLARE_API_TOKEN` with a scoped Pages-edit token instead, which is safer) |
-| `CLOUDFLARE_ACCOUNT_ID` | 32-character account id (`1052be08b0c9382768667a9254936f9c`) |
+| Root directory | `/ci` |
+| Build command | `cd .. && npm ci && npm run build` |
+| Deploy command | `npx wrangler deploy && cd .. && CLOUDFLARE_API_TOKEN=$PAGES_TOKEN npx --yes wrangler@3 pages deploy dist --project-name nw-siding-demo --branch main` |
+| Build secret | `PAGES_TOKEN`: a Cloudflare token with Account > Cloudflare Pages > Edit |
 
-In the cloud-session environment the email and key are stored as `ACCOUNT_ID`
-(the **email**, not an account id) and `CLOUDFLARE_GLOBAL_TOKEN` (the Global API
-Key). Map them first:
+`--branch main` is the Pages production branch, not a git branch.
 
-```sh
-export CLOUDFLARE_EMAIL="$ACCOUNT_ID"
-export CLOUDFLARE_API_KEY="$CLOUDFLARE_GLOBAL_TOKEN"
-export CLOUDFLARE_ACCOUNT_ID=1052be08b0c9382768667a9254936f9c
-```
-
-## Deploy
-```sh
-npm install
-npm run deploy
-```
-
-`dist/` is committed and may already be current. To upload it without rebuilding:
-
-```sh
-npx --yes wrangler@3 pages deploy dist --project-name nw-siding-demo --branch main
-```
-
-Use `--branch main`. Any other branch name creates a preview deployment, not
-production.
-
-## Verify
-```sh
-curl -s https://nw-siding-demo.pages.dev | grep -o 'assets/index-[^"]*\.js'
-```
-The bundle name must match the one in `dist/index.html`. Deployment status is
-also visible through the API:
-`GET /accounts/{id}/pages/projects/nw-siding-demo` (headers `X-Auth-Email`,
-`X-Auth-Key`).
+## By hand
+Run `npm run build` first: it also prerenders the pages (`npm run deploy` skips that). Then
+`npx --yes wrangler@3 pages deploy dist --project-name nw-siding-demo --branch main`.
+Never commit tokens.
 
 ## Notes
-- `node_modules/` is not tracked (see `.gitignore`); run `npm install` before building.
-- `dist/` is committed so the preview can be uploaded without a build.
-- A deploy uploads only `dist/`. The lead backend lives in `backend/` and is switched off (see `BACKEND.md`); the preview form shows a "Preview only" message and sends nothing.
-- Pages calls the `main` branch "production", but this is still just the preview site.
-- Last deployment: `7a1b4d82`, bundle `index-DjkIPEmM.js`.
+- The contact form posts to `functions/api/lead.js`; see `BACKEND.md`.
+- `dist/` in git is an old build and is rebuilt on every deploy.
