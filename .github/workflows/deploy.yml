@@ -1,9 +1,9 @@
 name: Deploy site
 
-# Every change merged into main goes live on northwestsiding.com.
+# Every change merged into master goes live on northwestsiding.com.
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # "--branch main" below is the Pages production branch, not a git branch.
       # "build" also prerenders the pages; "npm run deploy" would skip that
       - run: npm run build
       - run: npx --yes wrangler@3 pages deploy dist --project-name nw-siding-demo --branch main
