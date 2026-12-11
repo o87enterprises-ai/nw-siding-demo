@@ -10,6 +10,8 @@ import Footer from './components/Footer'
 import PayPage from './pages/PayPage'
 import PosPage from './pages/PosPage'
 
+const PAYMENTS_ENABLED = false
+
 function HomePage() {
   return (
     <>
@@ -30,8 +32,9 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/pay" element={<PayPage />} />
-        <Route path="/pos" element={<PosPage />} />
+        {/* Paused: card payments move to Optimo's Charge links. Flip PAYMENTS_ENABLED to bring these back. */}
+        {PAYMENTS_ENABLED && <Route path="/pay" element={<PayPage />} />}
+        {PAYMENTS_ENABLED && <Route path="/pos" element={<PosPage />} />}
         {/* Redirect any stray or legacy paths back to home */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

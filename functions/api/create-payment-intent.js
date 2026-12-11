@@ -18,7 +18,11 @@ export function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS })
 }
 
+// Paused with the /pay and /pos pages: card payments go through Optimo's Charge links for now.
+const PAYMENTS_ENABLED = false
+
 export async function onRequestPost({ request, env }) {
+  if (!PAYMENTS_ENABLED) return json({ error: 'Online payments are paused. Please call us.' }, 503)
   if (!stripeConfigured(env)) {
     return json(
       { error: 'Payments are not configured yet. Please add Stripe keys to the environment.' },
