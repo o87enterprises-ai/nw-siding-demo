@@ -17,7 +17,7 @@ const field = {
 const labelStyle = { fontSize: '0.68rem', fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-muted)' }
 
 /**
- * In-app POS for face-to-face card payments — Gary takes the customer's card on
+ * In-app POS for face-to-face card payments — Travis takes the customer's card on
  * his phone, on site. (Native "Tap to Pay" using the phone's NFC reader requires
  * a mobile app build with the Stripe Terminal SDK; this web POS handles card
  * entry today and the same backend powers both.)

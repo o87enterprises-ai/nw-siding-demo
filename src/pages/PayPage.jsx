@@ -89,7 +89,7 @@ export default function PayPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <Row>
             <Labeled label="Your Name">
-              <input style={field} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Gary Smith" />
+              <input style={field} value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Jane Smith" />
             </Labeled>
             <Labeled label={isInvoice ? 'Invoice # (optional)' : 'Reference (optional)'}>
               <input style={field} value={invoice} onChange={(e) => setInvoice(e.target.value)} placeholder={isInvoice ? 'INV-1024' : 'Project address'} />
