@@ -1,0 +1,19 @@
+.o87-footer{--o87-bg:#05070a;--o87-fg:#c9d1e0;--o87-muted:#7f8aa3;--o87-cyan:#00d4ff;--o87-purple:#6c5ce7;
+  box-sizing:border-box;width:100%;padding:28px 20px 24px;background:var(--o87-bg);color:var(--o87-fg);
+  border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--o87-cyan),var(--o87-purple),transparent) 1;
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.o87-footer *{box-sizing:border-box}
+.o87-footer__row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 40px;max-width:900px;margin:0 auto}
+.o87-footer__brand{display:flex;align-items:center;gap:12px;color:var(--o87-muted);letter-spacing:.04em}
+.o87-footer__brand a{display:inline-flex;transition:transform .25s,filter .25s}
+.o87-footer__brand a:hover,.o87-footer__brand a:focus-visible{transform:translateY(-2px) scale(1.05);filter:drop-shadow(0 0 10px var(--o87-cyan))}
+.o87-footer__brand a:focus-visible{outline:2px solid var(--o87-cyan);outline-offset:3px}
+.o87-footer__brand img{height:44px;width:auto;display:block}
+.o87-footer__book{margin:18px 0 0;color:var(--o87-muted);font-size:13px}
+.o87-footer__book a{white-space:nowrap;color:var(--o87-cyan);text-decoration:none;border-bottom:1px solid rgba(0,212,255,.35);padding:2px 0}
+.o87-footer__book a:hover,.o87-footer__book a:focus-visible{border-bottom-color:var(--o87-cyan);outline:none}
+@media (max-width:520px){.o87-footer__row{flex-direction:column;gap:16px}}
+@media (prefers-reduced-motion:reduce){.o87-footer__brand a{transition:none}}
+/* NW Siding theme: dark navy + gold (colours only; wording, links, logos unchanged) */
+.o87-footer{--o87-bg:var(--bg);--o87-cyan:var(--gold-light);--o87-purple:var(--gold)}
+.o87-footer .o87-footer__book a{border-bottom-color:var(--gold-line)}

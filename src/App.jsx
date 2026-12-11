@@ -14,6 +14,7 @@ import GalleryPage from './pages/GalleryPage'
 import { galleryPage } from './content/gallery'
 import { servicePages } from './content/servicePages'
 import { O87Watermark } from './components/O87'
+import O87Footer from './components/O87Footer'
 
 // Payment pages load Stripe, so they are split out of the main bundle. They are not prerendered.
 const PayPage = lazy(() => import('./pages/PayPage'))
@@ -50,6 +51,7 @@ export function AppRoutes() {
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <O87Footer />
     </>
   )
 }
