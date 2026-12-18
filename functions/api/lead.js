@@ -21,6 +21,20 @@ async function findPriorLeads(db, lead) {
 }
 
 const RATE_LIMIT = 5 // leads per IP per 10 minutes
+const AUTO_REPLIES_PER_HOUR = 30 // across every visitor
+
+async function mayAutoReply(db, email) {
+  try {
+    const row = await db.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM messages WHERE kind = 'auto_reply' AND to_addr = ?1 AND created_at > datetime('now', '-1 day')) AS same,
+         (SELECT COUNT(*) FROM messages WHERE kind = 'auto_reply' AND created_at > datetime('now', '-1 hour')) AS hour`
+    ).bind(email).first()
+    return !row || (row.same === 0 && row.hour < AUTO_REPLIES_PER_HOUR)
+  } catch {
+    return false // if the check itself fails, skip the reply rather than risk sending one
+  }
+}
 
 export async function onRequestPost({ request, env }) {
   let body
@@ -95,7 +109,9 @@ export async function onRequestPost({ request, env }) {
   const alert = ownerAlert(env, lead, { property, prior, receivedAt: new Date() })
   await sendMail(env, { leadId: lead.id, kind: 'owner_alert', to: env.OWNER_EMAIL, replyTo: lead.email || undefined, ...alert })
 
-  if (lead.email) {
+  // The address is whatever the visitor typed, so the form could be used to send our mail to strangers.
+  // One automatic reply per address per day, and a ceiling per hour overall. The owner alert is unaffected.
+  if (lead.email && await mayAutoReply(env.DB, lead.email)) {
     const reply = autoReply(env, lead)
     await sendMail(env, { leadId: lead.id, kind: 'auto_reply', to: lead.email, replyTo: env.OWNER_EMAIL, ...reply })
   }
