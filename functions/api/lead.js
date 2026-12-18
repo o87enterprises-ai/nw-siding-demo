@@ -1,5 +1,5 @@
 // POST /api/lead - public lead-capture endpoint used by the contact form.
-import { json, clean, isEmail, isZip, phoneDigits, readJson, sha256Hex, SERVICES, BUDGETS, TIMELINES } from '../_lib/util.js'
+import { json, clean, isEmail, isZip, inServiceArea, SERVICE_AREA_MESSAGE, phoneDigits, readJson, sha256Hex, SERVICES, BUDGETS, TIMELINES } from '../_lib/util.js'
 import { sendMail } from '../_lib/mail.js'
 import { ownerAlert, autoReply } from '../_lib/templates.js'
 import { lookupProperty } from '../_lib/property.js'
@@ -58,6 +58,7 @@ export async function onRequestPost({ request, env }) {
   if (lead.phone && phoneDigits(lead.phone).length < 10) errors.phone = 'Enter a valid phone number'
   if (lead.email && !isEmail(lead.email)) errors.email = 'Enter a valid email address'
   if (lead.zip && !isZip(lead.zip)) errors.zip = 'Enter a 5-digit ZIP code'
+  else if (lead.zip && !inServiceArea(lead.zip)) errors.zip = SERVICE_AREA_MESSAGE
   if (lead.service && !SERVICES.includes(lead.service)) errors.service = 'Pick a service from the list'
   if (lead.budget && !BUDGETS.includes(lead.budget)) errors.budget = 'Pick a budget from the list'
   if (lead.timeline && !TIMELINES.includes(lead.timeline)) errors.timeline = 'Pick a timeline from the list'
