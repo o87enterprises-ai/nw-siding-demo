@@ -37,6 +37,13 @@ export function clean(value, max = 200) {
 
 export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 254
 export const isZip = (v) => /^\d{5}$/.test(v)
+// Leads are limited to Oregon, California and Washington for now. ZIP codes run in regional blocks by
+// their first three digits: California 900-961, Oregon 970-979, Washington 980-994.
+export const SERVICE_AREA_MESSAGE = 'Sorry, we only serve Oregon, California and Washington right now. Please call us at (541) 688-2997.'
+export function inServiceArea(zip) {
+  const block = Number(zip.slice(0, 3))
+  return (block >= 900 && block <= 961) || (block >= 970 && block <= 994)
+}
 export const phoneDigits = (v) => v.replace(/\D/g, '')
 
 export function escapeHtml(s) {
