@@ -1,5 +1,5 @@
 // POST /api/lead - public lead-capture endpoint used by the contact form.
-import { json, clean, isEmail, isZip, phoneDigits, readJson, sha256Hex, SERVICES, BUDGETS, TIMELINES } from '../_lib/util.js'
+import { json, clean, isEmail, isZip, inServiceArea, SERVICE_AREA_MESSAGE, phoneDigits, readJson, sha256Hex, SERVICES, BUDGETS, TIMELINES } from '../_lib/util.js'
 import { sendMail } from '../_lib/mail.js'
 import { ownerAlert, autoReply } from '../_lib/templates.js'
 import { lookupProperty } from '../_lib/property.js'
@@ -21,6 +21,20 @@ async function findPriorLeads(db, lead) {
 }
 
 const RATE_LIMIT = 5 // leads per IP per 10 minutes
+const AUTO_REPLIES_PER_HOUR = 30 // across every visitor
+
+async function mayAutoReply(db, email) {
+  try {
+    const row = await db.prepare(
+      `SELECT
+         (SELECT COUNT(*) FROM messages WHERE kind = 'auto_reply' AND to_addr = ?1 AND created_at > datetime('now', '-1 day')) AS same,
+         (SELECT COUNT(*) FROM messages WHERE kind = 'auto_reply' AND created_at > datetime('now', '-1 hour')) AS hour`
+    ).bind(email).first()
+    return !row || (row.same === 0 && row.hour < AUTO_REPLIES_PER_HOUR)
+  } catch {
+    return false // if the check itself fails, skip the reply rather than risk sending one
+  }
+}
 
 export async function onRequestPost({ request, env }) {
   let body
@@ -58,6 +72,7 @@ export async function onRequestPost({ request, env }) {
   if (lead.phone && phoneDigits(lead.phone).length < 10) errors.phone = 'Enter a valid phone number'
   if (lead.email && !isEmail(lead.email)) errors.email = 'Enter a valid email address'
   if (lead.zip && !isZip(lead.zip)) errors.zip = 'Enter a 5-digit ZIP code'
+  else if (lead.zip && !inServiceArea(lead.zip)) errors.zip = SERVICE_AREA_MESSAGE
   if (lead.service && !SERVICES.includes(lead.service)) errors.service = 'Pick a service from the list'
   if (lead.budget && !BUDGETS.includes(lead.budget)) errors.budget = 'Pick a budget from the list'
   if (lead.timeline && !TIMELINES.includes(lead.timeline)) errors.timeline = 'Pick a timeline from the list'
@@ -94,7 +109,9 @@ export async function onRequestPost({ request, env }) {
   const alert = ownerAlert(env, lead, { property, prior, receivedAt: new Date() })
   await sendMail(env, { leadId: lead.id, kind: 'owner_alert', to: env.OWNER_EMAIL, replyTo: lead.email || undefined, ...alert })
 
-  if (lead.email) {
+  // The address is whatever the visitor typed, so the form could be used to send our mail to strangers.
+  // One automatic reply per address per day, and a ceiling per hour overall. The owner alert is unaffected.
+  if (lead.email && await mayAutoReply(env.DB, lead.email)) {
     const reply = autoReply(env, lead)
     await sendMail(env, { leadId: lead.id, kind: 'auto_reply', to: lead.email, replyTo: env.OWNER_EMAIL, ...reply })
   }
